@@ -1,0 +1,39 @@
+lite-board
+Copyright (c) 2026 sanghyun-io
+Licensed under the MIT License (see LICENSE).
+
+Historical note
+---------------
+Versions of index.html and sdk/lite-board.mjs from commit 786bed6 up to and
+including commit 8401d70 contain a float16 encoder (function h16) adapted from
+numberToFloat16Bits in @tldraw/tlschema (src/misc/b64Vecs.ts), which is
+distributed under the MIT License:
+
+  MIT License
+  Copyright (c) 2024 tldraw Inc.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Since commit c467da5 that function has been replaced by an independent
+implementation written from the IEEE 754 specification, and the current code
+contains no code from tldraw.
+
+"tldraw" is a trademark of its respective owner. lite-board is not affiliated
+with, sponsored by, or endorsed by tldraw. The .tldr import/export exists only
+for file compatibility.

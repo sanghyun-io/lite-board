@@ -86,6 +86,10 @@ await page.evaluate(() => liteBoard.addShape({ type: "note", x: 0, y: 0, text: "
 
 [`sdk/`](sdk/README.md)는 브라우저 없이 앱의 기능을 모두 씁니다. 보드를 만들고 고치고(페이지, 도형, 복제·붙여넣기, 실행취소), 공유 링크·`.liteboard`·`.tldr`·SVG·PNG로 내보내고, 링크·`.liteboard`·`.tldr`를 읽습니다. 서버는 필요 없습니다. 같은 폴더에 AI 에이전트용 MCP 서버(`node sdk/cli.mjs mcp`)도 있어서, 에이전트가 "다이어그램 그려줘"라는 요청에 보드 링크나 파일로 답할 수 있습니다.
 
+## 라이선스
+
+[MIT](./LICENSE). 과거 버전 관련 고지는 [NOTICE](./NOTICE)에 있습니다.
+
 ## 고지
 
 lite-board는 독립적으로 만든 프로젝트이며 tldraw와 아무 관련이 없습니다(제휴·후원·승인 관계 없음). "tldraw"는 해당 소유자의 상표이며, `.tldr` 가져오기는 파일 호환을 위한 기능일 뿐입니다.

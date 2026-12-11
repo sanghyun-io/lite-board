@@ -122,8 +122,25 @@ const rid = () => Math.random().toString(36).slice(2, 10);
 const TL_SCHEMA = { schemaVersion: 2, sequences: { "com.tldraw.store": 5, "com.tldraw.asset": 1, "com.tldraw.camera": 1, "com.tldraw.document": 2, "com.tldraw.instance": 26, "com.tldraw.instance_page_state": 5, "com.tldraw.page": 1, "com.tldraw.instance_presence": 6, "com.tldraw.pointer": 1, "com.tldraw.shape": 4, "com.tldraw.user": 1, "com.tldraw.asset.image": 6, "com.tldraw.asset.video": 5, "com.tldraw.asset.bookmark": 2, "com.tldraw.shape.group": 0, "com.tldraw.shape.text": 4, "com.tldraw.shape.bookmark": 4, "com.tldraw.shape.draw": 5, "com.tldraw.shape.geo": 14, "com.tldraw.shape.note": 15, "com.tldraw.shape.line": 5, "com.tldraw.shape.frame": 1, "com.tldraw.shape.arrow": 8, "com.tldraw.shape.highlight": 4, "com.tldraw.shape.embed": 4, "com.tldraw.shape.image": 7, "com.tldraw.shape.video": 6, "com.tldraw.binding.arrow": 1 } };
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 function tlIndex(i) { const d = (v, n) => { let s = ""; for (let k = 0; k < n; k++) { s = B62[v % 62] + s; v = Math.floor(v / 62); } return s; }; return i < 62 ? "a" + d(i, 1) : i < 3844 ? "b" + d(i, 2) : i < 238328 ? "c" + d(i, 3) : "d" + d(i, 4); }
-function f16(h) { const s = h >> 15, e = (h >> 10) & 31, m = h & 1023; if (e === 0) return (s ? -1 : 1) * m * 2 ** -24; if (e === 31) return m ? NaN : s ? -1 / 0 : 1 / 0; return (s ? -1 : 1) * 2 ** (e - 15) * (1 + m / 1024); }
-function h16(v) { if (v === 0) return Object.is(v, -0) ? 32768 : 0; if (!Number.isFinite(v)) return Number.isNaN(v) ? 32256 : v > 0 ? 31744 : 64512; const s = v < 0 ? 1 : 0; v = Math.abs(v); const n = Math.floor(Math.log2(v)); let e = n + 15; if (e >= 31) return (s << 15) | 31744; if (e <= 0) return (s << 15) | (Math.round(v * 2 ** 24) & 1023); let m = Math.round((v / 2 ** n - 1) * 1024); if (m >= 1024) { m = 0; e++; if (e >= 31) return (s << 15) | 31744; } return (s << 15) | (e << 10) | m; }
+function f16(h) { const e = (h >> 10) & 31, m = h & 1023; const a = e === 0 ? m * 2 ** -24 : e === 31 ? (m ? NaN : 1 / 0) : (1024 + m) * 2 ** (e - 25); return h & 32768 ? -a : a; }
+const H16V = new DataView(new ArrayBuffer(8));
+// float64 -> IEEE 754 binary16 bits, round-to-nearest-even straight from the 53-bit significand
+function h16(v) {
+  H16V.setFloat64(0, v);
+  const hi = H16V.getUint32(0), lo = H16V.getUint32(4), s = hi >>> 31 ? 32768 : 0, be = (hi >>> 20) & 2047, fh = hi & 1048575;
+  if (be === 2047) return fh || lo ? 32256 : s | 31744;
+  if (be === 0) return s;
+  const x = be - 1023;
+  if (x > 15) return s | 31744;
+  const g = (1048576 | fh) * 4294967296 + lo, sh = x >= -14 ? 42 : 28 - x;
+  if (sh > 53) return s;
+  const u = 2 ** sh;
+  let k = Math.floor(g / u);
+  const r = g - k * u, hf = u / 2;
+  if (r > hf || (r === hf && k % 2 === 1)) k++;
+  const b = (x >= -14 ? (x + 14) << 10 : 0) + k; // a carry spills into the exponent on purpose
+  return s | (b >= 31744 ? 31744 : b);
+}
 function encodePath(P) {
   const u = new Uint8Array(8 + (P.length - 1) * 4), dv = new DataView(u.buffer);
   dv.setFloat32(0, P[0][0], true); dv.setFloat32(4, P[0][1], true); let x = P[0][0], y = P[0][1];
